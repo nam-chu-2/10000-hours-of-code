@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEDS · my teams</title>
+<style>
+  :root {
+    --paper: #fbfbfd; --sunk: #f2f3f6; --line: #e2e4ea; --hair: #d3d6de;
+    --ink: #12161d; --mid: #5c6472; --faint: #8b93a1;
+    --red: #c8102e; --pin: #b8860b;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --shadow: 0 1px 2px rgba(18,22,29,.04), 0 8px 24px rgba(18,22,29,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f141b; --sunk: #151b24; --line: #232b36; --hair: #2d3644;
+      --ink: #e8ecf2; --mid: #98a2b3; --faint: #6b7688;
+      --red: #ff5c72; --pin: #e0b355;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0f141b; --sunk: #151b24; --line: #232b36; --hair: #2d3644;
+    --ink: #e8ecf2; --mid: #98a2b3; --faint: #6b7688;
+    --red: #ff5c72; --pin: #e0b355;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.4);
+  }
+  :root[data-theme="light"] {
+    --paper: #fbfbfd; --sunk: #f2f3f6; --line: #e2e4ea; --hair: #d3d6de;
+    --ink: #12161d; --mid: #5c6472; --faint: #8b93a1;
+    --red: #c8102e; --pin: #b8860b;
+    --shadow: 0 1px 2px rgba(18,22,29,.04), 0 8px 24px rgba(18,22,29,.06);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ── masthead: the one place the federal red appears, at hairline weight ── */
+  header {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 28px 0 18px; border-bottom: 2px solid var(--red);
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 13px; font-weight: 600; margin: 0; letter-spacing: .14em;
+    text-transform: uppercase; font-family: var(--mono);
+  }
+  .sub { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .spacer { flex: 1; }
+  kbd {
+    font-family: var(--mono); font-size: 10px; padding: 2px 5px;
+    border: 1px solid var(--hair); border-bottom-width: 2px; border-radius: 4px;
+    color: var(--mid); background: var(--paper); white-space: nowrap;
+  }
+
+  /* ── the spine: ancestry made physically visible. the signature element. ── */
+  .spine { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .spine b { font-weight: 500; color: var(--mid); }
+  .spine i { font-style: normal; color: var(--hair); padding: 0 3px; }
+
+  /* ── pinned team cards ── */
+  .team {
+    border-left: 2px solid var(--line); padding: 2px 0 2px 16px; margin: 26px 0;
+    transition: border-color .15s;
+  }
+  .team:hover { border-left-color: var(--hair); }
+  .team-head { display: flex; align-items: baseline; gap: 10px; }
+  .team-name { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .count {
+    font-family: var(--mono); font-size: 11px; color: var(--mid);
+    background: var(--sunk); padding: 1px 6px; border-radius: 20px;
+  }
+  .team-acts { margin-left: auto; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .team:hover .team-acts, .team:focus-within .team-acts { opacity: 1; }
+  .ghost {
+    font-family: var(--mono); font-size: 11px; color: var(--faint);
+    background: none; border: 1px solid transparent; border-radius: 5px;
+    padding: 2px 7px; cursor: pointer;
+  }
+  .ghost:hover { border-color: var(--hair); color: var(--ink); }
+
+  .people { margin-top: 12px; display: grid; gap: 1px; }
+  .person {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px;
+    padding: 5px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+  }
+  .person:last-child { border-bottom: 0; }
+  .pname { font-weight: 500; }
+  .ptitle { font-size: 12px; color: var(--mid); }
+  .psub { font-family: var(--mono); font-size: 10px; color: var(--faint); margin-top: 1px; }
+  .contact { display: flex; gap: 8px; font-family: var(--mono); font-size: 11px; }
+  .contact a { color: var(--faint); text-decoration: none; border-bottom: 1px solid transparent; }
+  .contact a:hover { color: var(--red); border-bottom-color: var(--red); }
+  .more {
+    font-family: var(--mono); font-size: 11px; color: var(--faint);
+    padding: 6px 0; cursor: pointer; background: none; border: 0;
+  }
+  .more:hover { color: var(--ink); }
+
+  /* ── empty state: an invitation, not a mood ── */
+  .empty { padding: 72px 0 40px; }
+  .empty p { color: var(--mid); max-width: 42ch; margin: 0 0 8px; }
+  .empty .lead { color: var(--ink); font-size: 16px; font-weight: 500; }
+
+  /* ── command palette ── */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(10,13,18,.28);
+    backdrop-filter: blur(2px); display: none; z-index: 50;
+  }
+  .scrim[open] { display: block; }
+  .palette {
+    position: absolute; top: 12vh; left: 50%; transform: translateX(-50%);
+    width: min(620px, calc(100vw - 32px)); background: var(--paper);
+    border: 1px solid var(--hair); border-radius: 12px; box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .pinput {
+    width: 100%; border: 0; background: none; color: var(--ink);
+    font-family: var(--sans); font-size: 16px; padding: 15px 18px;
+    border-bottom: 1px solid var(--line); outline: none;
+  }
+  .pinput::placeholder { color: var(--faint); }
+  .results { max-height: 52vh; overflow-y: auto; padding: 6px; }
+  .group {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--faint);
+    padding: 10px 12px 5px;
+  }
+  /* The name is the answer; the spine is context. Give the name its own line so a
+     long ancestry can never crowd it out (it did, badly, in the first cut). */
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 7px 12px;
+    border-radius: 7px; cursor: pointer; scroll-margin: 8px;
+  }
+  .row[aria-selected="true"] { background: var(--sunk); }
+  .row[aria-selected="true"] .rname { color: var(--red); }
+  .rmain { flex: 1; min-width: 0; }
+  /* display:block matters — ellipsis is ignored on inline elements, which let the
+     spine run past the count and out of the palette. */
+  .rmain > span {
+    display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rname { font-weight: 500; }
+  .rmeta { display: flex; align-items: center; gap: 8px; flex: none; }
+  .hint { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+  .row[aria-selected="true"] .hint { color: var(--mid); }
+  mark { background: none; color: var(--red); font-weight: 700; }
+  .pfoot {
+    display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--line);
+    background: var(--sunk); font-family: var(--mono); font-size: 10px; color: var(--faint);
+  }
+  .none { padding: 28px 14px; color: var(--faint); font-size: 13px; }
+
+  footer {
+    margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 10px; color: var(--faint); line-height: 1.7;
+  }
+  footer a { color: var(--mid); }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 3px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 560px) {
+    .person { grid-template-columns: 1fr; gap: 2px; }
+    .rmeta .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>GEDS</h1>
+    <span class="sub">my teams</span>
+    <span class="spacer"></span>
+    <kbd id="openhint">/</kbd>
+  </header>
+  <main id="home"></main>
+  <footer>
+    Snapshot {{SNAPSHOT_DATE}} · Statistics Canada, Public Health Agency of Canada, Canada Border Services Agency<br>
+    Contains information licensed under the
+    <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.
+    See <a href="https://geds-sage.gc.ca/en/GEDS?pgid=002">GEDS</a> for authoritative, current information.
+  </footer>
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="palette" role="dialog" aria-label="Search the directory">
+    <input class="pinput" id="q" placeholder="Search teams, positions, people…"
+           autocomplete="off" spellcheck="false" aria-controls="results">
+    <div class="results" id="results" role="listbox"></div>
+    <div class="pfoot">
+      <span>↑↓ move</span><span>↵ open</span><span>⌘↵ pin</span><span>esc close</span>
+    </div>
+  </div>
+</div>
+
+<script type="application/octet-stream" id="payload">{{PAYLOAD}}</script>
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  // Must match fold() in build.py exactly, or the 89% of emails we reconstruct break.
+  const fold = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Departments enter their own names, so GEDS is full of SHOUTED team names and titles
+  // ("SCIENCE, DATA, AND SURVEILLANCE ENABLEMENT DIRECTORATE"). This is a readability
+  // tool, so quiet them down — but only strings that are ALL CAPS, and never a known
+  // acronym. Display only: search folds case anyway, so this can't affect matching.
+  const SMALL = new Set(["and", "or", "of", "the", "for", "to", "in", "on", "a", "an",
+                         "et", "de", "des", "du", "la", "le", "les", "aux"]);
+  const ACRO = new Set(["CBSA", "PHAC", "GC", "IT", "IM", "HR", "QA", "HQ", "NCR", "RCMP",
+                        "ATIP", "CIO", "CFO", "COO", "CEO", "DG", "ADM", "EX", "IS", "CS",
+                        "PSPC", "SSC", "TBS", "OGD", "PHP", "GIS", "AI", "ML", "R&D", "CDO"]);
+  function nice(s) {
+    if (!s) return s;
+    // Re-case only the two consistent extremes: ALL CAPS ("DATA SCIENCE DIVISION") and
+    // all lowercase ("analyst"). Anything already mixed is left exactly as entered --
+    // that's where real intent lives ("McDonald", "eHealth", "GCdocs").
+    const shouting = !/[a-z]/.test(s) && /[A-Z]{2,}/.test(s);
+    const whispering = !/[A-Z]/.test(s) && /[a-z]/.test(s);
+    if (!shouting && !whispering) return s;
+    let first = true;
+    return s.replace(/[A-Za-zÀ-ÿ'’&]+/g, w => {
+      // Only trust ACRO when the source shouted: in lowercase text "it"/"is"/"ai" are
+      // ordinary words, and "information is key" must not become "Information IS Key".
+      if (shouting && ACRO.has(w)) { first = false; return w; }
+      const l = w.toLowerCase();
+      const cap = l.charAt(0).toUpperCase() + l.slice(1);
+      const out = (!first && SMALL.has(l)) ? l : cap;
+      first = false;
+      return out;
+    });
+  }
+
+  let D, orgOf, titleOf, nodePath, nodeEnd, H, PINS = [];
+
+  // ── boot ──────────────────────────────────────────────────────────────
+  async function boot() {
+    const b64 = $("#payload").textContent.trim();
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const ds = new DecompressionStream("gzip");
+    const buf = await new Response(new Blob([bin]).stream().pipeThrough(ds)).arrayBuffer();
+    D = JSON.parse(new TextDecoder().decode(buf));
+    $("#payload").remove();
+
+    const n = D.gn.length;
+    // undo delta encoding
+    titleOf = new Int32Array(n); orgOf = new Int32Array(n);
+    for (let i = 0, a = 0, b = 0; i < n; i++) {
+      titleOf[i] = (a += D.t[i]);
+      orgOf[i] = (b += D.o[i]);
+    }
+    // node ids are DFS pre-order, so a subtree is a contiguous id range.
+    // parent id is always < child id, so one reverse pass suffices.
+    const nn = D.nd.length / 2;
+    nodeEnd = new Int32Array(nn);
+    for (let i = 0; i < nn; i++) nodeEnd[i] = i;
+    for (let i = nn - 1; i > 0; i--) {
+      const p = D.nd[i * 2];
+      if (p >= 0 && nodeEnd[i] > nodeEnd[p]) nodeEnd[p] = nodeEnd[i];
+    }
+    nodePath = new Array(nn);
+    for (let i = 0; i < nn; i++) {
+      const p = D.nd[i * 2];
+      nodePath[i] = (p >= 0 ? nodePath[p] + " › " : "") + D.lab[D.nd[i * 2 + 1]];
+    }
+
+    H = {
+      team: hay(nodePath),
+      pos: hay(D.ti),
+      ppl: hay(Array.from({ length: n }, (_, i) => D.sn[i] + " " + D.gn[i])),
+    };
+
+    PINS = load();
+    renderHome();
+    wire();
+
+    // Test surface for verify.py. The headcount invariants below are only checkable
+    // from outside, and they fail as plausible-looking wrong numbers, not crashes.
+    Object.assign(window, {
+      __ready: true, __D: D, __n: n, __orgOf: orgOf, __nodeCount: nn,
+      __emailOf: emailOf, __headcount: headcount, __search: search,
+      __childrenOf: p => { const k = []; for (let i = 0; i < nn; i++) if (D.nd[i * 2] === p) k.push(i); return k; },
+    });
+  }
+
+  // A haystack: one folded \n-joined string + the offset of each entry. indexOf over
+  // ~1MB runs in ~1ms, so this replaces any index structure.
+  function hay(list) {
+    const off = new Int32Array(list.length);
+    let at = 0;
+    const parts = new Array(list.length);
+    for (let i = 0; i < list.length; i++) {
+      off[i] = at;
+      parts[i] = fold(list[i]);
+      at += parts[i].length + 1;
+    }
+    return { s: "\n" + parts.join("\n") + "\n", off, n: list.length };
+  }
+
+  // offset -> entry id
+  function idAt(h, pos) {
+    let lo = 0, hi = h.n - 1, r = 0;
+    while (lo <= hi) {
+      const m = (lo + hi) >> 1;
+      if (h.off[m] <= pos) { r = m; lo = m + 1; } else hi = m - 1;
+    }
+    return r;
+  }
+
+  // tokens are AND and order-independent, so "data science" also matches
+  // "Science and Data Directorate". substring, not prefix.
+  function scan(h, q, cap) {
+    const toks = fold(q).split(/\s+/).filter(Boolean);
+    if (!toks.length) return [];
+    const out = [], seen = new Set();
+    let at = h.s.indexOf(toks[0], 1);
+    while (at !== -1 && out.length < cap) {
+      const id = idAt(h, at - 1);
+      if (!seen.has(id)) {
+        seen.add(id);
+        const start = h.off[id], end = start + (h.s.indexOf("\n", start + 1) - start);
+        const entry = h.s.slice(start + 1, end + 1);
+        if (toks.every(t => entry.includes(t))) out.push(id);
+      }
+      at = h.s.indexOf(toks[0], at + 1);
+    }
+    return out;
+  }
+
+  // people are sorted by org id, so any id range is a contiguous person range
+  const lower = v => { let lo = 0, hi = orgOf.length; while (lo < hi) { const m = (lo + hi) >> 1; orgOf[m] < v ? lo = m + 1 : hi = m; } return lo; };
+  const upper = v => { let lo = 0, hi = orgOf.length; while (lo < hi) { const m = (lo + hi) >> 1; orgOf[m] <= v ? lo = m + 1 : hi = m; } return lo; };
+  const range = (node, deep) => [lower(node), upper(deep ? nodeEnd[node] : node)];
+  const headcount = (node, deep) => { const [a, b] = range(node, deep); return b - a; };
+
+  const emailOf = i => D.d[i] < 0 ? null
+    : (D.l[i] || fold(D.gn[i] + "." + D.sn[i]).replace(/ /g, ".")) + "@" + D.dom[D.d[i]];
+
+  // ── home ──────────────────────────────────────────────────────────────
+  const load = () => {
+    try {
+      // node ids shift on rebuild, so pins are stored by path and re-resolved.
+      return (JSON.parse(localStorage.getItem("geds.pins") || "[]"))
+        .map(p => nodePath.indexOf(p.path)).filter(i => i >= 0);
+    } catch { return []; }
+  };
+  const save = () => localStorage.setItem("geds.pins",
+    JSON.stringify(PINS.map(i => ({ path: nodePath[i] }))));
+
+  const spineHTML = node => {
+    const parts = nodePath[node].split(" › ");
+    parts.pop();
+    return parts.map(p => `<b>${esc(nice(p))}</b>`).join("<i>›</i>") || "<b>—</b>";
+  };
+
+  // Inline SVG, not ✉/☎ glyphs — those render as tofu in the system mono stack.
+  const ICON = {
+    mail: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.2" d="M1.6 4.2h12.8v7.6H1.6zM1.6 4.6 8 9 14.4 4.6"/></svg>',
+    tel: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M3 2.6h2.4l1.2 3-1.5 1.1a8 8 0 0 0 4.2 4.2l1.1-1.5 3 1.2v2.4a1 1 0 0 1-1.1 1A11.4 11.4 0 0 1 2 3.7a1 1 0 0 1 1-1.1Z"/></svg>',
+  };
+
+  function personHTML(i) {
+    const em = emailOf(i), tel = D.p[i];
+    const title = nice(D.ti[titleOf[i]] || "");
+    return `<div class="person">
+      <div>
+        <div class="pname">${esc(D.gn[i])} ${esc(D.sn[i])}</div>
+        <div class="ptitle">${esc(title) || "—"}</div>
+      </div>
+      <div class="contact">
+        ${em ? `<a href="mailto:${esc(em)}" title="${esc(em)}" aria-label="Email ${esc(D.gn[i])} ${esc(D.sn[i])}">${ICON.mail}</a>` : ""}
+        ${tel ? `<a href="tel:${esc(tel)}" title="${esc(tel)}" aria-label="Call ${esc(D.gn[i])} ${esc(D.sn[i])}">${ICON.tel}</a>` : ""}
+      </div>
+    </div>`;
+  }
+
+  const SHOW = 8;
+  function renderHome() {
+    const home = $("#home");
+    if (!PINS.length) {
+      home.innerHTML = `<div class="empty">
+        <p class="lead">No teams pinned yet.</p>
+        <p>Search for a team and pin it. It'll be here next time you open this page.</p>
+        <p><kbd>/</kbd> or <kbd>⌘K</kbd> to search</p>
+      </div>`;
+      return;
+    }
+    home.innerHTML = PINS.map(node => {
+      const deep = home.dataset["deep" + node] === "1";
+      const [a, b] = range(node, deep);
+      const shown = Math.min(b - a, SHOW);
+      const sub = headcount(node, true) - headcount(node, false);
+      return `<section class="team">
+        <div class="team-head">
+          <span class="team-name">${esc(nice(D.lab[D.nd[node * 2 + 1]]))}</span>
+          <span class="count">${b - a}</span>
+          <span class="team-acts">
+            ${sub ? `<button class="ghost" data-deep="${node}">${deep ? "− sub-teams" : `+ ${sub} in sub-teams`}</button>` : ""}
+            <button class="ghost" data-unpin="${node}">unpin</button>
+          </span>
+        </div>
+        <div class="spine">${spineHTML(node)}</div>
+        <div class="people">
+          ${Array.from({ length: shown }, (_, k) => personHTML(a + k)).join("")}
+        </div>
+        ${b - a > shown ? `<button class="more" data-all="${node}">show all ${b - a} →</button>` : ""}
+      </section>`;
+    }).join("");
+  }
+
+  // ── palette ───────────────────────────────────────────────────────────
+  let rows = [], sel = 0, timer;
+  const scrim = $("#scrim"), input = $("#q"), results = $("#results");
+
+  const open = () => { scrim.setAttribute("open", ""); input.focus(); input.select(); };
+  const close = () => { scrim.removeAttribute("open"); input.value = ""; results.innerHTML = ""; rows = []; };
+
+  function hi(text, q) {
+    const toks = fold(q).split(/\s+/).filter(Boolean);
+    const f = fold(text);
+    const marks = [];
+    for (const t of toks) {
+      let at = f.indexOf(t);
+      while (at !== -1) { marks.push([at, at + t.length]); at = f.indexOf(t, at + 1); }
+    }
+    if (!marks.length) return esc(text);
+    marks.sort((a, b) => a[0] - b[0]);
+    let out = "", at = 0;
+    for (const [s, e] of marks) {
+      if (s < at) continue;
+      out += esc(text.slice(at, s)) + "<mark>" + esc(text.slice(s, e)) + "</mark>";
+      at = e;
+    }
+    return out + esc(text.slice(at));
+  }
+
+  function search(q) {
+    if (!q.trim()) { rows = []; results.innerHTML = ""; return; }
+    rows = [];
+
+    const teams = scan(H.team, q, 400)
+      .map(id => ({ kind: "team", id, n: headcount(id, true) }))
+      .sort((a, b) => b.n - a.n).slice(0, 6);
+
+    const posn = scan(H.pos, q, 400).map(id => {
+      let n = 0; const depts = new Map();
+      for (let i = 0; i < titleOf.length; i++) {
+        if (titleOf[i] === id) {
+          n++;
+          const root = nodePath[orgOf[i]].split(" › ")[0];
+          depts.set(root, (depts.get(root) || 0) + 1);
+        }
+      }
+      const top = [...depts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(d => d[0]);
+      return { kind: "pos", id, n, top };
+    }).sort((a, b) => b.n - a.n).slice(0, 5);
+
+    const ppl = scan(H.ppl, q, 60).map(id => ({ kind: "ppl", id })).slice(0, 6);
+
+    const html = [];
+    const push = (label, list, fn) => {
+      if (!list.length) return;
+      html.push(`<div class="group">${label}</div>`);
+      for (const r of list) {
+        html.push(`<div class="row" role="option" data-i="${rows.length}" aria-selected="false">${fn(r)}</div>`);
+        rows.push(r);
+      }
+    };
+    // nice() preserves string length, so hi()'s match offsets still line up.
+    push("Teams", teams, r => `
+      <span class="rmain">
+        <span class="rname">${hi(nice(D.lab[D.nd[r.id * 2 + 1]]), q)}</span>
+        <span class="spine">${spineHTML(r.id)}</span>
+      </span>
+      <span class="rmeta">
+        <span class="count">${r.n}</span>
+        <span class="hint">${PINS.includes(r.id) ? "pinned" : "⌘↵"}</span>
+      </span>`);
+    push("Positions", posn, r => `
+      <span class="rmain">
+        <span class="rname">${hi(nice(D.ti[r.id] || "—"), q)}</span>
+        <span class="spine"><b>${esc(r.top.map(nice).join(" · "))}</b></span>
+      </span>
+      <span class="rmeta"><span class="count">${r.n}</span></span>`);
+    push("People", ppl, r => `
+      <span class="rmain">
+        <span class="rname">${hi(D.gn[r.id] + " " + D.sn[r.id], q)}</span>
+        <span class="spine"><b>${esc(nice(D.ti[titleOf[r.id]] || "—"))}</b><i>·</i>${spineHTML(orgOf[r.id])}</span>
+      </span>`);
+
+    results.innerHTML = html.join("") ||
+      `<div class="none">Nothing matches “${esc(q)}”.</div>`;
+    sel = 0; mark();
+  }
+
+  function mark() {
+    results.querySelectorAll(".row").forEach((el, i) => {
+      const on = i === sel;
+      el.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function choose(pin) {
+    const r = rows[sel];
+    if (!r) return;
+    let node = null;
+    if (r.kind === "team") node = r.id;
+    else if (r.kind === "ppl") node = orgOf[r.id];
+    else if (r.kind === "pos") {
+      // jump to the team of the first person holding this title
+      for (let i = 0; i < titleOf.length; i++) if (titleOf[i] === r.id) { node = orgOf[i]; break; }
+    }
+    if (node == null) return;
+    if (!PINS.includes(node)) PINS.unshift(node);
+    save(); renderHome();
+    if (!pin) close();
+    else search(input.value);
+  }
+
+  function wire() {
+    addEventListener("keydown", e => {
+      const open_ = scrim.hasAttribute("open");
+      if (!open_ && (e.key === "/" || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)))) {
+        if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+        e.preventDefault(); open(); return;
+      }
+      if (!open_) return;
+      if (e.key === "Escape") { close(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, rows.length - 1); mark(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); }
+      else if (e.key === "Enter") { e.preventDefault(); choose(e.metaKey || e.ctrlKey); }
+    });
+    scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => search(input.value), 90);
+    });
+    results.addEventListener("click", e => {
+      const row = e.target.closest(".row");
+      if (row) { sel = +row.dataset.i; choose(false); }
+    });
+    $("#home").addEventListener("click", e => {
+      const t = e.target.closest("button");
+      if (!t) return;
+      if (t.dataset.unpin) { PINS = PINS.filter(n => n !== +t.dataset.unpin); save(); renderHome(); }
+      if (t.dataset.deep) {
+        const k = "deep" + t.dataset.deep, h = $("#home");
+        h.dataset[k] = h.dataset[k] === "1" ? "0" : "1";
+        renderHome();
+      }
+      if (t.dataset.all) { /* show-all: bump the cap for this team */ }
+    });
+    $("#openhint").addEventListener("click", open);
+  }
+
+  boot().catch(err => {
+    $("#home").innerHTML = `<div class="empty"><p class="lead">Could not load the directory.</p>
+      <p>${esc(String(err))}</p></div>`;
+  });
+})();
+</script>
+</body>
+</html>
